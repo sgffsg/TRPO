@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Soberemsya" targetNamespace="https://sgffsg.github.io/trpo/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_Publication">
+    <bpmn:participant id="Participant_Organizer" name="Организатор" processRef="Process_Organizer" />
+    <bpmn:participant id="Participant_Service" name="Сервис «Соберёмся»" processRef="Process_Service" />
+    <bpmn:participant id="Participant_Moderator" name="Модератор" processRef="Process_Moderator" />
+    <bpmn:messageFlow id="Message_1" name="Заявка на публикацию" sourceRef="O_Send" targetRef="S_Start" />
+    <bpmn:messageFlow id="Message_2" name="Предложение на проверку" sourceRef="S_Request" targetRef="M_Start" />
+    <bpmn:messageFlow id="Message_3" name="Одобрение" sourceRef="M_Approve" targetRef="S_Decision" />
+    <bpmn:messageFlow id="Message_4" name="Отказ с причиной" sourceRef="M_Reject" targetRef="S_Decision" />
+    <bpmn:messageFlow id="Message_5" name="Ошибка валидации" sourceRef="S_Invalid" targetRef="O_Wait" />
+    <bpmn:messageFlow id="Message_6" name="Опубликовано" sourceRef="S_NotifyYes" targetRef="O_Wait" />
+    <bpmn:messageFlow id="Message_7" name="Отказ в публикации" sourceRef="S_NotifyNo" targetRef="O_Wait" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Organizer" isExecutable="false">
+    <bpmn:intermediateCatchEvent id="O_Wait" name="Получить результат">
+      <bpmn:messageEventDefinition id="Def_O_Wait" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sendTask id="O_Send" name="Отправить на публикацию" />
+    <bpmn:startEvent id="O_Start" name="Хочу опубликовать активность" />
+    <bpmn:exclusiveGateway id="O_Result" name="Результат?" />
+    <bpmn:endEvent id="O_Refused" name="Исправить данные или предложение" />
+    <bpmn:endEvent id="O_Published" name="Активность опубликована" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="O_Send" targetRef="O_Wait" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="O_Wait" targetRef="O_Result" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Activity_0th4ix3" targetRef="O_Send" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="O_Start" targetRef="Activity_0th4ix3" />
+    <bpmn:sequenceFlow id="Flow_5" name="Опубликована" sourceRef="O_Result" targetRef="O_Published" />
+    <bpmn:sequenceFlow id="Flow_6" name="Ошибка или отказ" sourceRef="O_Result" targetRef="O_Refused" />
+    <bpmn:userTask id="Activity_0th4ix3" name="Заполнить активность и предложить новое место">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+  </bpmn:process>
+  <bpmn:process id="Process_Service" isExecutable="false">
+    <bpmn:startEvent id="S_Start" name="Получена заявка">
+      <bpmn:messageEventDefinition id="Def_S_Start" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="S_Validate" name="Проверить поля и место" />
+    <bpmn:exclusiveGateway id="S_Valid" name="Данные верны?" />
+    <bpmn:sendTask id="S_Invalid" name="Сообщить об ошибке" />
+    <bpmn:endEvent id="S_EndInvalid" name="Ошибка валидации" />
+    <bpmn:serviceTask id="S_Queue" name="Сохранить на модерации" />
+    <bpmn:sendTask id="S_Request" name="Передать модератору">
+      <bpmn:outgoing>Flow_0bd9a94</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="S_Decision" name="Получить решение">
+      <bpmn:incoming>Flow_0bd9a94</bpmn:incoming>
+      <bpmn:messageEventDefinition id="Def_S_Decision" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="S_Approved" name="Одобрено?" />
+    <bpmn:serviceTask id="S_Reject" name="Оставить неопубликованной" />
+    <bpmn:sendTask id="S_NotifyNo" name="Уведомить с причиной отказа" />
+    <bpmn:endEvent id="S_EndNo" name="Отклонено" />
+    <bpmn:serviceTask id="S_Publish" name="Опубликовать активность и место" />
+    <bpmn:sendTask id="S_NotifyYes" name="Уведомить об одобрении" />
+    <bpmn:endEvent id="S_EndYes" name="Опубликовано" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="S_Start" targetRef="S_Validate" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="S_Validate" targetRef="S_Valid" />
+    <bpmn:sequenceFlow id="Flow_9" name="Да" sourceRef="S_Valid" targetRef="S_Queue" />
+    <bpmn:sequenceFlow id="Flow_19" name="Нет" sourceRef="S_Valid" targetRef="S_Invalid" />
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="S_Invalid" targetRef="S_EndInvalid" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="S_Queue" targetRef="S_Request" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="S_Decision" targetRef="S_Approved" />
+    <bpmn:sequenceFlow id="Flow_13" name="Да" sourceRef="S_Approved" targetRef="S_Publish" />
+    <bpmn:sequenceFlow id="Flow_16" name="Нет" sourceRef="S_Approved" targetRef="S_Reject" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="S_Reject" targetRef="S_NotifyNo" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="S_NotifyNo" targetRef="S_EndNo" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="S_Publish" targetRef="S_NotifyYes" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="S_NotifyYes" targetRef="S_EndYes" />
+    <bpmn:sequenceFlow id="Flow_0bd9a94" sourceRef="S_Request" targetRef="S_Decision" />
+  </bpmn:process>
+  <bpmn:process id="Process_Moderator" isExecutable="false">
+    <bpmn:sendTask id="M_Reject" name="Передать отказ с причиной" />
+    <bpmn:sendTask id="M_Approve" name="Передать одобрение" />
+    <bpmn:endEvent id="M_EndYes" name="Проверка завершена" />
+    <bpmn:endEvent id="M_EndNo" name="Проверка завершена" />
+    <bpmn:startEvent id="M_Start" name="Получено предложение">
+      <bpmn:messageEventDefinition id="Def_M_Start" />
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="M_Allowed" name="Допустимо?" />
+    <bpmn:userTask id="M_Review" name="Проверить место и активность">
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_24" name="Нет" sourceRef="M_Allowed" targetRef="M_Reject" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="M_Reject" targetRef="M_EndNo" />
+    <bpmn:sequenceFlow id="Flow_23" name="Да" sourceRef="M_Allowed" targetRef="M_Approve" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="M_Approve" targetRef="M_EndYes" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="M_Start" targetRef="M_Review" />
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="M_Review" targetRef="M_Allowed" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Publication">
+    <bpmndi:BPMNPlane id="Plane_Publication" bpmnElement="Collaboration_Publication">
+      <bpmndi:BPMNShape id="Shape_Participant_Organizer" bpmnElement="Participant_Organizer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="3340" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_O_Wait" bpmnElement="O_Wait">
+        <dc:Bounds x="1240" y="154" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1233" y="116.5" width="50" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_O_Send" bpmnElement="O_Send">
+        <dc:Bounds x="575" y="132" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_O_Start" bpmnElement="O_Start">
+        <dc:Bounds x="212" y="154" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="195" y="200" width="70" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_O_Result" bpmnElement="O_Result" isMarkerVisible="true">
+        <dc:Bounds x="1355" y="147" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1351" y="123" width="57" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_O_Refused" bpmnElement="O_Refused">
+        <dc:Bounds x="1532" y="212" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1575" y="210" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_O_Published" bpmnElement="O_Published">
+        <dc:Bounds x="1822" y="154" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1814" y="120" width="72" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0ije9ps" bpmnElement="Activity_0th4ix3">
+        <dc:Bounds x="330" y="132" width="180" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="725" y="160" />
+        <di:waypoint x="1245" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="1276" y="172" />
+        <di:waypoint x="1355" y="172" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="510" y="172" />
+        <di:waypoint x="575" y="172" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="248" y="172" />
+        <di:waypoint x="330" y="172" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="1405" y="172" />
+        <di:waypoint x="1822" y="172" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1588" y="147" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="1380" y="197" />
+        <di:waypoint x="1380" y="239" />
+        <di:waypoint x="1535" y="239" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1388" y="206" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Participant_Service" bpmnElement="Participant_Service" isHorizontal="true">
+        <dc:Bounds x="160" y="380" width="3340" height="430" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Start" bpmnElement="S_Start">
+        <dc:Bounds x="632" y="553" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="607" y="589" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Validate" bpmnElement="S_Validate">
+        <dc:Bounds x="732" y="531" width="155" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Valid" bpmnElement="S_Valid" isMarkerVisible="true">
+        <dc:Bounds x="935" y="546" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="994.5" y="564" width="81" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Invalid" bpmnElement="S_Invalid">
+        <dc:Bounds x="1042" y="420" width="155" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_EndInvalid" bpmnElement="S_EndInvalid">
+        <dc:Bounds x="1252" y="442" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1242" y="406" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Queue" bpmnElement="S_Queue">
+        <dc:Bounds x="1035" y="670" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Request" bpmnElement="S_Request">
+        <dc:Bounds x="1295" y="670" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Decision" bpmnElement="S_Decision">
+        <dc:Bounds x="1962" y="692" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1955" y="654.5" width="49" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Approved" bpmnElement="S_Approved" isMarkerVisible="true">
+        <dc:Bounds x="2275" y="685" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2271" y="745" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Reject" bpmnElement="S_Reject">
+        <dc:Bounds x="2680" y="670" width="180" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_NotifyNo" bpmnElement="S_NotifyNo">
+        <dc:Bounds x="2932" y="670" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_EndNo" bpmnElement="S_EndNo">
+        <dc:Bounds x="3162" y="692" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3152" y="663" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_Publish" bpmnElement="S_Publish">
+        <dc:Bounds x="2400" y="515" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_NotifyYes" bpmnElement="S_NotifyYes">
+        <dc:Bounds x="2642" y="515" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_S_EndYes" bpmnElement="S_EndYes">
+        <dc:Bounds x="2872" y="537" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2853" y="513" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="668" y="571" />
+        <di:waypoint x="732" y="571" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="887" y="571" />
+        <di:waypoint x="935" y="571" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="960" y="596" />
+        <di:waypoint x="960" y="710" />
+        <di:waypoint x="1035" y="710" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="991" y="685" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_19" bpmnElement="Flow_19">
+        <di:waypoint x="960" y="546" />
+        <di:waypoint x="960" y="460" />
+        <di:waypoint x="1042" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="996" y="448" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_20" bpmnElement="Flow_20">
+        <di:waypoint x="1197" y="460" />
+        <di:waypoint x="1252" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="1205" y="710" />
+        <di:waypoint x="1295" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="1998" y="710" />
+        <di:waypoint x="2275" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_13" bpmnElement="Flow_13">
+        <di:waypoint x="2300" y="685" />
+        <di:waypoint x="2300" y="555" />
+        <di:waypoint x="2400" y="555" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2277" y="595" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_16" bpmnElement="Flow_16">
+        <di:waypoint x="2325" y="710" />
+        <di:waypoint x="2680" y="710" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2446" y="695" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_17" bpmnElement="Flow_17">
+        <di:waypoint x="2860" y="710" />
+        <di:waypoint x="2932" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_18" bpmnElement="Flow_18">
+        <di:waypoint x="3107" y="710" />
+        <di:waypoint x="3162" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_14" bpmnElement="Flow_14">
+        <di:waypoint x="2580" y="555" />
+        <di:waypoint x="2642" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_15" bpmnElement="Flow_15">
+        <di:waypoint x="2817" y="555" />
+        <di:waypoint x="2872" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0bd9a94_di" bpmnElement="Flow_0bd9a94">
+        <di:waypoint x="1445" y="710" />
+        <di:waypoint x="1962" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Participant_Moderator" bpmnElement="Participant_Moderator" isHorizontal="true">
+        <dc:Bounds x="150" y="900" width="3340" height="330" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_M_Reject" bpmnElement="M_Reject">
+        <dc:Bounds x="2040" y="1080" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_M_Approve" bpmnElement="M_Approve">
+        <dc:Bounds x="1710" y="1010" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_M_EndYes" bpmnElement="M_EndYes">
+        <dc:Bounds x="1938" y="1032" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1928" y="996" width="57" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_M_EndNo" bpmnElement="M_EndNo">
+        <dc:Bounds x="2271" y="1102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2261" y="1066" width="57" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_M_Start" bpmnElement="M_Start">
+        <dc:Bounds x="1342" y="1032" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1263" y="1036" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_M_Allowed" bpmnElement="M_Allowed" isMarkerVisible="true">
+        <dc:Bounds x="1615" y="1025" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1609" y="1001" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_M_Review" bpmnElement="M_Review">
+        <dc:Bounds x="1410" y="1010" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_24" bpmnElement="Flow_24">
+        <di:waypoint x="1640" y="1075" />
+        <di:waypoint x="1640" y="1120" />
+        <di:waypoint x="2040" y="1120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1650" y="1073" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_26" bpmnElement="Flow_26">
+        <di:waypoint x="2220" y="1120" />
+        <di:waypoint x="2271" y="1120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_23" bpmnElement="Flow_23">
+        <di:waypoint x="1665" y="1050" />
+        <di:waypoint x="1710" y="1050" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1689" y="1028" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_25" bpmnElement="Flow_25">
+        <di:waypoint x="1870" y="1050" />
+        <di:waypoint x="1938" y="1050" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_21" bpmnElement="Flow_21">
+        <di:waypoint x="1378" y="1050" />
+        <di:waypoint x="1410" y="1050" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_22" bpmnElement="Flow_22">
+        <di:waypoint x="1590" y="1050" />
+        <di:waypoint x="1615" y="1050" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Message_1" bpmnElement="Message_1">
+        <di:waypoint x="650" y="212" />
+        <di:waypoint x="650" y="553" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="659" y="256" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Message_2" bpmnElement="Message_2">
+        <di:waypoint x="1360" y="750" />
+        <di:waypoint x="1360" y="1032" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1367" y="766" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Message_3" bpmnElement="Message_3">
+        <di:waypoint x="1810" y="1010" />
+        <di:waypoint x="1810" y="760" />
+        <di:waypoint x="1970" y="760" />
+        <di:waypoint x="1970" y="725" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1741" y="939" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Message_4" bpmnElement="Message_4">
+        <di:waypoint x="2130" y="1080" />
+        <di:waypoint x="2130" y="760" />
+        <di:waypoint x="1992" y="760" />
+        <di:waypoint x="1992" y="723" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2145" y="958" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Message_5" bpmnElement="Message_5">
+        <di:waypoint x="1180" y="420" />
+        <di:waypoint x="1180" y="200" />
+        <di:waypoint x="1258" y="200" />
+        <di:waypoint x="1258" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1112" y="326" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Message_6" bpmnElement="Message_6">
+        <di:waypoint x="2712" y="515" />
+        <di:waypoint x="2712" y="360" />
+        <di:waypoint x="1258" y="360" />
+        <di:waypoint x="1258" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1948" y="342" width="102" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Message_7" bpmnElement="Message_7">
+        <di:waypoint x="3020" y="670" />
+        <di:waypoint x="3020" y="330" />
+        <di:waypoint x="1340" y="330" />
+        <di:waypoint x="1340" y="200" />
+        <di:waypoint x="1258" y="200" />
+        <di:waypoint x="1258" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2140" y="313" width="120" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
